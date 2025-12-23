@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vuurwerk Webshop | Bestellen</title>
+    <style>
+        /* Basis styling gebaseerd op je screenshot */
+        body { 
+            background: #cc0000 url('https://images.unsplash.com/photo-1498931299472-f7a63a5a1cfa?w=1200') no-repeat center center fixed; 
+            background-size: cover; font-family: Arial, sans-serif; margin: 0; 
+        }
+
+        /* Header met winkelwagen stand */
+        .header-top { background: white; padding: 10px 50px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .cart-status { background: #d9534f; color: white; padding: 10px 20px; border-radius: 4px; font-weight: bold; }
+
+        .wrapper { display: grid; grid-template-columns: 250px 1fr; gap: 20px; padding: 20px; max-width: 1200px; margin: auto; }
+
+        /* Zijbalk Menu */
+        .sidebar { background: white; border-radius: 4px; overflow: hidden; height: fit-content; }
+        .sidebar button { 
+            display: block; width: 100%; padding: 12px 15px; text-align: left; 
+            background: white; border: none; border-bottom: 1px solid #eee; cursor: pointer; 
+            text-transform: uppercase; font-size: 13px; color: #333;
+        }
+        .sidebar button:hover { background: #f9f9f9; color: #cc0000; }
+
+        /* De witte box uit je foto */
+        .content-box { background: white; padding: 30px; border-radius: 4px; min-height: 500px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        
+        /* Voortgangsbalk */
+        .step-bar { display: flex; border-bottom: 4px solid #666; margin-bottom: 20px; padding-bottom: 10px; }
+        .step { flex: 1; font-size: 12px; color: #333; text-transform: uppercase; }
+        .step.active { border-bottom: 4px solid #cc0000; margin-bottom: -14px; font-weight: bold; color: #cc0000; }
+
+        /* Producten lijst */
+        .product-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding: 15px 0; }
+        .product-name { font-weight: bold; text-transform: uppercase; }
+        .price-tag { color: #cc0000; font-weight: bold; font-size: 18px; }
+
+        /* Formulier styling */
+        .checkout-form input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 16px; }
+        
+        /* Knoppen */
+        .btn-order { background: #28a745; color: white; padding: 15px 30px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 16px; text-transform: uppercase; }
+        .btn-back { background: #666; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; }
+        
+        .hidden { display: none !important; }
+        .warning { color: #cc0000; font-size: 12px; font-weight: bold; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="header-top">
+        <div style="font-size: 22px; font-weight: bold; color: #cc0000;">VUURWERKUITBELGIE.NL</div>
+        <div class="cart-status">🛒 <span id="cart-count">0</span> ARTIKELEN | € <span id="cart-total-top">0,00</span></div>
+    </div>
+
+    <div class="wrapper">
+        <aside class="sidebar">
+            <button onclick="toonScherm('winkelwagen')">🏠 HELE ASSORTIMENT</button>
+            <button onclick="toonScherm('winkelwagen')">🧨 KNALVUURWERK</button>
+            <button onclick="toonScherm('winkelwagen')">📦 COMPOUNDS</button>
+            <button onclick="toonScherm('winkelwagen')">🎇 SIERCAKES</button>
+            <button onclick="toonScherm('winkelwagen')">🚀 VUURPIJLEN</button>
+        </aside>
+
+        <main class="content-box">
+            
+            <div id="scherm-winkelwagen">
+                <div class="step-bar">
+                    <div class="step active">1. Winkelwagen</div>
+                    <div class="step">2. Bestellingsoverzicht</div>
+                    <div class="step">3. Betaling afgerond</div>
+                </div>
+
+                <h2 style="color:#cc0000;">Winkelwagen</h2>
+                <div id="producten-lijst">
+                    </div>
+
+                <div style="text-align: right; margin-top: 30px;">
+                    <div style="font-size: 20px; margin-bottom: 15px;">Totaal: <span class="price-tag">€ <span id="cart-total-main">0,00</span></span></div>
+                    <button class="btn-order" onclick="gaNaarGegevens()">NAAR GEGEVENS & BESTELLEN ></button>
+                    <p class="warning">Minimaal bestelbedrag: € 20,-</p>
+                </div>
+            </div>
+
+            <div id="scherm-gegevens" class="hidden">
+                <div class="step-bar">
+                    <div class="step">1. Winkelwagen</div>
+                    <div class="step active">2. Bestellingsoverzicht</div>
+                    <div class="step">3. Betaling afgerond</div>
+                </div>
+
+                <h2 style="color:#cc0000;">Uw Gegevens</h2>
+                <p>Vul uw gegevens in om de bestelling via Tikkie af te ronden.</p>
+
+                <form action="https://formspree.io/f/mqezwydd" method="POST" class="checkout-form">
+                    <input type="text" name="Naam" placeholder="Volledige Naam" required>
+                    <input type="text" name="Straat_Huisnummer" placeholder="Straat en Huisnummer" required>
+                    <input type="text" name="Postcode_Woonplaats" placeholder="Postcode en Woonplaats" required>
+                    <input type="tel" name="Telefoon_Tikkie" placeholder="06-nummer (voor het betaalverzoek)" required>
+                    <input type="email" name="_replyto" placeholder="E-mailadres voor bevestiging" required>
+
+                    <input type="hidden" name="Bestelde_Producten" id="form-producten">
+                    <input type="hidden" name="Totaalbedrag" id="form-totaal">
+
+                    <div style="display: flex; justify-content: space-between; margin-top: 30px; align-items: center;">
+                        <button type="button" class="btn-back" onclick="toonScherm('winkelwagen')">TERUG NAAR WINKELWAGEN</button>
+                        <button type="submit" class="btn-order" style="background: #cc0000;">BESTELLING BEVESTIGEN</button>
+                    </div>
+                </form>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // LIJST MET PRODUCTEN
+        const producten = [
+            { id: 1, naam: "FP3 Original (20st)", prijs: 12.50 },
+            { id: 2, naam: "DUMBUM 2G (20st)", prijs: 8.95 },
+            { id: 3, naam: "DUMBUM TRIPLE SHOT", prijs: 14.95 },
+            { id: 4, naam: "Zink 905 Pijl", prijs: 15.00 },
+            { id: 5, naam: "Compound Box 100sh", prijs: 89.00 }
+        ];
+
+        let mandje = [];
+        let totaal = 0;
+
+        // 1. Laat producten zien
+        function laadAssortiment() {
+            const container = document.getElementById('producten-lijst');
+            producten.forEach(p => {
+                container.innerHTML += `
+                    <div class="product-row">
+                        <div>
+                            <span class="product-name">${p.naam}</span>
+                        </div>
+                        <div>
+                            <span class="price-tag">€ ${p.prijs.toFixed(2).replace('.', ',')}</span>
+                            <button onclick="voegToe(${p.id})" style="margin-left:15px; cursor:pointer; padding:5px 10px;">+ toevoegen</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // 2. Toevoegen aan mandje
+        function voegToe(id) {
+            const p = producten.find(item => item.id === id);
+            mandje.push(p);
+            totaal += p.prijs;
+
+            document.getElementById('cart-count').innerText = mandje.length;
+            document.getElementById('cart-total-top').innerText = totaal.toFixed(2).replace('.', ',');
+            document.getElementById('cart-total-main').innerText = totaal.toFixed(2).replace('.', ',');
+            
+            // Gegevens vast invullen voor het onzichtbare formulier
+            document.getElementById('form-producten').value = mandje.map(m => m.naam).join(", ");
+            document.getElementById('form-totaal').value = "€ " + totaal.toFixed(2);
+        }
+
+        // 3. Schakelen tussen winkelwagen en formulier
+        function toonScherm(naam) {
+            if (naam === 'winkelwagen') {
+                document.getElementById('scherm-winkelwagen').classList.remove('hidden');
+                document.getElementById('scherm-gegevens').classList.add('hidden');
+            } else {
+                document.getElementById('scherm-winkelwagen').classList.add('hidden');
+                document.getElementById('scherm-gegevens').classList.remove('hidden');
+            }
+        }
+
+        function gaNaarGegevens() {
+            if (totaal < 20) {
+                alert("Let op: Het minimale bestelbedrag is € 20,00. Voeg nog wat toe!");
+            } else {
+                toonScherm('gegevens');
+            }
+        }
+
+        // Start de shop
+        laadAssortiment();
+    </script>
+</body>
+</html>
